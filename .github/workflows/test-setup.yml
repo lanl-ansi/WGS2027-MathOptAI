@@ -38,9 +38,9 @@ jobs:
       - name: Install Julia dependencies
         run: julia --project=MNIST -e "import Pkg; Pkg.instantiate()"
       - name: Test PythonCall
-        run: julia --project=MNIST MNIST/test-pythoncall.jl
+        run: julia --project=MNIST MNIST/test-PythonCall.jl
       - name: Load trained model with PythonCall
-        run: julia --project=MNIST MNIST/test-pythoncall.jl MNIST/weights/mnist-tanh128nodes4layers.pt
+        run: julia --project=MNIST MNIST/test-PythonCall.jl MNIST/weights/mnist-tanh128nodes4layers.pt
       - name: Test JuMP and Ipopt
         run: julia --project=MNIST MNIST/test-JuMP.jl
       - name: Test MathOptAI with PythonCall
