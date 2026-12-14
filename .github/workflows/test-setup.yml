@@ -25,7 +25,7 @@ jobs:
         run: julia --project=MNIST -e "import Pkg; Pkg.instantiate()"
       - name: Configure CondaPkg LD_LIBRARY_PATH for PyTorch
         run: |
-          CONDA_ENV_LIB=$(julia --project=. -e 'using CondaPkg; println(joinpath(CondaPkg.envdir(), "lib"))')
+          CONDA_ENV_LIB=$(julia --project=MNIST -e 'using CondaPkg; println(joinpath(CondaPkg.envdir(), "lib"))')
           echo "LD_LIBRARY_PATH=${CONDA_ENV_LIB}:${LD_LIBRARY_PATH}" >> $GITHUB_ENV
 
       - name: Test PythonCall
