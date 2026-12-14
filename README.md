@@ -1,4 +1,4 @@
-# MathOptAI Hackathon -- Winter Grid School 2027
+# MathOptAI Hackathon at the 2027 Los Alamos Winter Grid School
 
 ### Agenda
 
@@ -101,6 +101,8 @@ directory after completing this step.
 > strictly necessary. For example, if we are on an HPC system with a pre-installed Python
 > we would like to use, we can set the environment variable `JULIA_CONDAPKG_BACKEND="Null"`
 > to force Julia to use whatever Python is found on the executable path.
+> **If you encounter errors when calling Python from Julia, e.g., when importing PyTorch,
+> setting `JULIA_CONDAPKG_BACKEND="Null"` is usually the easiest workaround.**
 
 Now let's make sure our Python-from-Julia setup is working correctly.
 For a basic test, run:
