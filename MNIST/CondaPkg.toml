@@ -1,8 +1,8 @@
 [deps]
-python = ">=3.14,<3.15"
+python = ""
 numpy = ""
 pytorch = ""
 
 [compat]
 numpy = "2"
-pytorch = "2.14"
+pytorch = "2.15"
