@@ -2,7 +2,7 @@ import Ipopt
 import JuMP
 # Some environments, e.g., HPC, don't support Plots.
 # Plotting code should stay in its own file.
-#import Plots
+import Plots
 
 #ENV["JULIA_CONDAPKG_BACKEND"] = "Null"
 import PythonCall
@@ -177,18 +177,26 @@ function find_adversarial_image(
     return adversarial_x, info
 end
 
-#function plot_image(x::Matrix; kwargs...)
-#    return Plots.heatmap(
-#        x'[size(x, 1):-1:1, :];
-#        xlims = (1, size(x, 2)),
-#        ylims = (1, size(x, 1)),
-#        aspect_ratio = true,
-#        legend = false,
-#        xaxis = false,
-#        yaxis = false,
-#        kwargs...,
-#    )
-#end
+function plot_image(x::Matrix; kwargs...)
+    return Plots.heatmap(
+        x'[size(x, 1):-1:1, :];
+        xlims = (1, size(x, 2)),
+        ylims = (1, size(x, 1)),
+        aspect_ratio = true,
+        legend = false,
+        xaxis = false,
+        yaxis = false,
+        kwargs...,
+    )
+end
+
+function get_mnist_image(index)
+    datadir = joinpath("MNIST", "MNIST", "raw")
+    test_data = MLDatasets.MNIST(; split = :test, dir = datadir)
+    x = test_data[image_index].features
+    target_label = test_data[image_index].targets
+    return x, target_label
+end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     # TODO: Most of this goes in CLI, which will be in a separate script
@@ -199,11 +207,16 @@ if abspath(PROGRAM_FILE) == @__FILE__
     adversarial_label = 1
     threshold = 0.6
 
-    find_adversarial_image(
+    x, info = find_adversarial_image(
         nnfile,
         image_index,
         adversarial_label,
         threshold,
         "ipopt",
     )
+    xref, label = get_mnist_image(x)
+    plot = plot_image(xref)
+    println("Image = $image_index, label = $label")
+    display(plot)
+    readline()
 end
