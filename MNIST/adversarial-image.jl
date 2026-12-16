@@ -190,12 +190,24 @@ function plot_image(x::Matrix; kwargs...)
     )
 end
 
-function get_mnist_image(index)
+function get_mnist_image(image_index)
     datadir = joinpath("MNIST", "MNIST", "raw")
     test_data = MLDatasets.MNIST(; split = :test, dir = datadir)
     x = test_data[image_index].features
     target_label = test_data[image_index].targets
     return x, target_label
+end
+
+function plot_images(image_index::Int, adversarial_image::Matrix, adversarial_label::Int)
+    original, label = get_mnist_image(image_index)
+    return Plots.plot(
+        plot_image(original; title = "MNIST image, label = $label"),
+        plot_image(adversarial_image; title = "Adversarial, prediction = $adversarial_label");
+        layout = (1, 2),
+        titlefontsize = 17,
+        clims = (0, 1),
+        size = (800, 400),
+    )
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
@@ -214,9 +226,10 @@ if abspath(PROGRAM_FILE) == @__FILE__
         threshold,
         "ipopt",
     )
-    xref, label = get_mnist_image(x)
-    plot = plot_image(xref)
-    println("Image = $image_index, label = $label")
-    display(plot)
-    readline()
+    comparison = plot_images(image_index, x, adversarial_label)
+    plot_fname = "image$(image_index)-comparison.svg"
+    println("Saving figure to $plot_fname")
+    Plots.savefig(comparison, plot_fname)
+    #display(comparison)
+    #readline()
 end
