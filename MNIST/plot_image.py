@@ -15,7 +15,8 @@ def main():
     dataset = MNIST(root=directory, train=True)
     if not 1 <= args.index <= len(dataset):
         parser.error(f"image index must be between 1 and {len(dataset)}")
-    image, _ = dataset[args.index - 1]
+    image, label = dataset[args.index - 1]
+    print(label)
 
     fig, ax = plt.subplots()
     plt.axis("off")
