@@ -168,7 +168,6 @@ function find_adversarial_image(
         nnfile, image_index, adversarial_label, threshold;
         reduced_space = reduced_space,
     )
-
     optimizer = JuMP.optimizer_with_attributes(
         OPTIMIZER_LOOKUP[optimizer_name],
         OPTIMIZER_ATTRIBUTES_LOOKUP[optimizer_name]...,
