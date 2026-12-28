@@ -282,6 +282,7 @@ ipopt = JuMP.optimizer_with_attributes(
 )
 JuMP.set_optimizer(model, ipopt)
 JuMP.optimize!(model)
+x = JuMP.value.(model[:x]);
 ```
 Or, use the `solve_adversarial_image` function:
 ```julia
@@ -294,6 +295,22 @@ x, results = solve_adversarial_image(
     optimizer_attributes = [("linear_solver", "mumps")],
     reduced_space = false,
 )
+```
+
+## Independently evaluate our new image using the neural network
+```{julia}
+#| output-location: slide
+xref, label = get_mnist_image(4)
+yref = evaluate_nn(file, xref)
+y    = evaluate_nn(file, x)
+ref_prediction = argmax(yref) - 1
+adv_prediction = argmax(y) - 1
+println("Label:           $label")
+println("NN(reference):   $yref")
+println("Ref. prediction: $ref_prediction")
+println("NN(adversarial): $y")
+println("Adv. prediction: $adv_prediction")
+comparison = plot_images(4, x, adv_prediction)
 ```
 
 ## Solve using the command line interface

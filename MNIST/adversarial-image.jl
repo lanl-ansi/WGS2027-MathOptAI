@@ -48,6 +48,18 @@ function get_adversarial_label(target::Int)
     return ADVERSARIAL_LABEL_LOOKUP[target]
 end
 
+function evaluate_nn(nnfile::String, x::Matrix)
+    torch = PythonCall.pyimport("torch")
+    nn = torch.load(nnfile; weights_only = false, map_location = "cpu")
+    # Vec stacks x by column
+    pyinput = torch.tensor(vec(x))
+    pyoutput = nn(pyinput).detach().numpy()
+    output = PythonCall.pyconvert(Array, pyoutput)
+    # Indices of `output` are 1-indexed, but predictions are 0-indexed
+    #prediction = argmax(output) - 1
+    return output
+end
+
 """
 Parameters
 ----------
