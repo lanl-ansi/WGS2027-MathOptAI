@@ -1,14 +1,24 @@
 import Ipopt
 import JuMP
-# Some environments, e.g., HPC, don't support Plots.
-# Plotting code should stay in its own file.
 import Plots
 
+# May be necessary in certain environments, e.g., HPC
 #ENV["JULIA_CONDAPKG_BACKEND"] = "Null"
 import PythonCall
 import MathOptAI as MOAI
 import MLDatasets
 using Printf
+
+DATADIR = joinpath("MNIST", "MNIST", "raw")
+
+function get_mnist_image(image_index)
+    test_data = MLDatasets.MNIST(; split = :test, dir = DATADIR)
+    x = test_data[image_index].features
+    target_label = test_data[image_index].targets
+    return x, target_label
+end
+
+get_mnist_label(image_index) = get_mnist_image(image_index)[2]
 
 OPTIMIZER_LOOKUP = Dict(
     "ipopt" => Ipopt.Optimizer,
@@ -47,17 +57,16 @@ reduced_space::Bool
     GrayBox formulation, for (a) performance and (b) compatibility with ReLU.
         
 """
-function get_adversarial_model(
-    nnfile::String,
-    image_index::Int,
-    adversarial_label::Int,
-    threshold::Float64;
+function build_adversarial_image_model(
+    nnfile::String;
+    image_index::Int = 7,
+    adversarial_label::Int = get_adversarial_label(get_mnist_label(image_index)),
+    threshold::Float64 = 0.6,
     reduced_space::Bool = false,
     gray_box::Bool = false,
-    vector_nonlinear_oracle::Bool = false,
-    device = "cpu",
-    hessian = true,
-    relu_relaxation_parameter = 1e-6,
+    device::String = "cpu",
+    hessian::Bool = true,
+    relu_relaxation_parameter::Float64 = 1e-6,
 )
     _t = time()
     # Network is trained so that outputs represent 0-9
@@ -65,27 +74,26 @@ function get_adversarial_model(
     predictor = MOAI.PytorchModel(nnfile)
 
     # TODO: Configurable data dir
-    datadir = joinpath("MNIST", "MNIST", "raw")
-    test_data = MLDatasets.MNIST(; split = :test, dir = datadir)
-    dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Load MNIST")
+    test_data = MLDatasets.MNIST(; split = :test, dir = DATADIR)
+    #dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Load MNIST")
 
     length_dim, height_dim = size(test_data[1].features)
     xref = test_data[image_index].features
     target_label = test_data[image_index].targets
-    dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Get target")
+    #dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Get target")
 
-    println("LABEL FOR IMAGE $(image_index): $(target_label)")
-    println("LOADING NN FROM FILE: $nnfile")
+    #println("LABEL FOR IMAGE $(image_index): $(target_label)")
+    #println("LOADING NN FROM FILE: $nnfile")
     torch = PythonCall.pyimport("torch")
     nn = torch.load(nnfile; weights_only = false, map_location = "cpu")
-    dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Load into pytorch")
+    #dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Load into pytorch")
     pyinput = torch.tensor(vec(xref))
     pyoutput = nn(pyinput).detach().numpy()
     output = PythonCall.pyconvert(Array, pyoutput)
     # Indices of `output` are 1-indexed, but predictions are 0-indexed
     prediction = argmax(output) - 1
-    dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Get prediction")
-    println("NN PREDICTS: $output")
+    #dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Get prediction")
+    #println("NN PREDICTS: $output")
     # How can I make sure my Julia and Python matrices are not transposes of each other?
     # This is really something that should be documented by the packages that convert the
     # images to arrays.
@@ -94,7 +102,7 @@ function get_adversarial_model(
     # Fortunately, `vec` stacks matrices by column, so it gives us the correct flattened
     # vector.
 
-    if reduced_space || gray_box || vector_nonlinear_oracle
+    if reduced_space || gray_box
         config = Dict()
     else
         config = Dict(:ReLU => MOAI.ReLUQuadratic(; relaxation_parameter = relu_relaxation_parameter))
@@ -110,13 +118,10 @@ function get_adversarial_model(
         config,
         reduced_space = reduced_space,
         gray_box = gray_box,
-        # As of MathOptAI 0.2.0, vector_nonlinear_oracle is deprecated.
-        # The same functionality is now accessed using gray_box.
-        #vector_nonlinear_oracle = vector_nonlinear_oracle,
         hessian = hessian,
         device,
     )
-    dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Add predictor")
+    #dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Add predictor")
     # VNO only supports adding constraints as `y = NN(x)`.
     # For consistency (i.e., so reduced-space, gray-box, and VNO all have the
     # same number of variables), we add output variables if reduced-space is
@@ -131,12 +136,12 @@ function get_adversarial_model(
     JuMP.@constraint(m, 0.0 .<= y .<= 1.0)
 
     # Initialize intermediate variables to 0.5
-    for var in JuMP.all_variables(m)
-        if !JuMP.has_start_value(var)
-            JuMP.set_start_value(var, 0.5)
-        end
-    end
-    dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Initialize intermediate variables")
+    #for var in JuMP.all_variables(m)
+    #    if !JuMP.has_start_value(var)
+    #        JuMP.set_start_value(var, 0.5)
+    #    end
+    #end
+    #dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Initialize intermediate variables")
 
     # Minimize 1-norm of deviation from reference image using slack variables
     JuMP.@variable(m, slack_pos[1:height_dim, 1:length_dim] >= 0.0)
@@ -145,7 +150,7 @@ function get_adversarial_model(
     JuMP.@objective(m, Min, sum(slack_pos .+ slack_neg))
 
     JuMP.@constraint(m, y[adversarial_target_index] >= threshold)
-    dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Construct model")
+    #dt = time() - _t; println("[$(@sprintf("%1.2f", dt))] Construct model")
 
     return m, y, formulation
 end
@@ -155,11 +160,11 @@ function find_adversarial_image(
     image_index::Int,
     adversarial_label::Int,
     threshold::Float64,
-    optimizer_name::String;
+    optimizer_name::String,
     reduced_space::Bool = false,
 )
     println("FINDING ADVERSARIAL EXAMPLE FOR IMAGE $(image_index)")
-    m, y, formulation = get_adversarial_model(
+    m, y, formulation = build_adversarial_image_model(
         nnfile, image_index, adversarial_label, threshold;
         reduced_space = reduced_space,
     )
@@ -188,14 +193,6 @@ function plot_image(x::Matrix; kwargs...)
         yaxis = false,
         kwargs...,
     )
-end
-
-function get_mnist_image(image_index)
-    datadir = joinpath("MNIST", "MNIST", "raw")
-    test_data = MLDatasets.MNIST(; split = :test, dir = datadir)
-    x = test_data[image_index].features
-    target_label = test_data[image_index].targets
-    return x, target_label
 end
 
 function plot_images(image_index::Int, adversarial_image::Matrix, adversarial_label::Int)
