@@ -12,6 +12,20 @@
 3. Demonstration (if time): Adversarial attack on CANOS-PF model
 4. Wrap-up: Common pitfalls and interesting research directions
 
+### Prerequisites
+This tutorial assumes basic programming experience and basic familiarity with the
+concept of mathematical optimization, where we implement an optimization model
+in an algebraic modeling environment then solve it with a model-agnostic
+solver. We will use the Python and Julia programming languages. Basic familiarity
+with Python environments and packaging (i.e., `python -m venv ...` and `pip install ...`)
+are assumed. Some understanding of Julia package management will be helpful,
+but the instructions below hopefully give sufficient detail for anybody to follow.
+
+The hackathon itself will require basic familiarity with the Julia programming
+language. If you have not used Julia before, we recommend JuMP's
+[Getting started with Julia](https://jump.dev/JuMP.jl/stable/tutorials/getting_started/getting_started_with_julia/#Getting-started-with-Julia)
+tutorial.
+
 ## Preparation
 Please follow the instructions below to install all dependencies needed for
 this hackathon. **Run the corresponding script(s) for each section to make
