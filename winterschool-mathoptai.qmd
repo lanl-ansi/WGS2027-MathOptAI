@@ -1,0 +1,273 @@
+---
+title: "Embedding neural networks into optimization problems with MathOptAI.jl"
+author: "Robert Parker and Oscar Dowson"
+date: "January 14, 2026"
+format:
+    revealjs:
+        fontsize: 30px
+        slide-number: true
+        #auto-stretch: false
+#jupyter: python3
+engine: julia
+execute:
+  echo: true
+---
+
+```{julia}
+#| include: false
+ENV["GKS_NO_GUI"] = "1"
+ENV["GKSwstype"] = "100"
+```
+
+## Agenda and format
+
+| | | |
+| - | - | - |
+| | | |
+| 1 | MathOptAI background and tutorial | 20 minutes |
+| 2 | Collaborative research project ("Hackathon") | 45 minutes |
+| 3 | Hackathon recap | 15 minutes |
+| 4 | Demo: Adversarial attack on graph neural network for AC power flow | 15 minutes |
+| | | |
+
+: {tbl-colwidths="[20, 60, 20]"}
+
+## Embedding neural networks into optimization problems
+![](figures/ml-opt.svg)
+
+### Applications
+1. Embedding a fast surrogate of a time-consuming simulation
+2. Adversarial example generation
+
+## Example: Adversarial perturbation for image classifier
+![](figures/image7-comparison.svg)
+
+## Background: What is a neural network (NN)?
+A composition of layers: $$y = \sigma(Ax + b)$$
+
+![](figures/nn-3-4-2.svg){style="display: block; margin-inline: auto;"}
+
+## Background: What is the activation function, $\sigma$?
+![](figures/activation-functions.svg)
+
+## Neural network functions become constraints
+
+$$\begin{array}{cll}
+\displaystyle\min_{x, y_0, \ldots, y_L} & ... \\
+\text{subject to} & x = y_0 \\
+& z_i = A_i y_{i-1} + b_{i} & i = \{1,\ldots, L\} \\
+& y_i = \sigma_i(z_i) & i = \{1,\ldots, L\} \\
+& ...
+\end{array}$$
+
+Here, $A$ and $b$ are constant.
+
+## MathOptAI.jl writes these constraints
+
+A layer between surrogate modeling packages and optimization
+modeling packages
+
+![](figures/mathoptai.svg)
+
+## Why do we need a package for this?
+
+1. Parsing the NN data structure can be annoying
+2. We want to easily try different **formulations**
+3. To handle "gray-box" optimization
+
+#### Example: Two formulations for neural networks
+
+| Formulation | Constraints | Drawback |
+| - | - | - |
+| Full-space | $\begin{array}{l}z_1=Ax+b\\ y_1=\sigma(z_1)\\ z_2=Ay_1+b\\ y_2=\sigma(z_2)\end{array}$ | Many variables and small constraints |
+| Reduced-space | $y_2=\sigma(A\sigma(Ax+b)+b)$ | Large, dense nonlinear constraints |
+
+## Code example: Embed a neural network into a JuMP model
+
+```{julia}
+#| output-location: fragment
+import MathOptAI, JuMP
+input_dim = 4
+hidden_dim = 8
+output_dim = 2
+predictor = MathOptAI.Pipeline(
+    MathOptAI.Affine(ones(hidden_dim, input_dim), ones(hidden_dim)),
+    MathOptAI.Tanh(),
+    MathOptAI.Affine(ones(output_dim, hidden_dim), ones(output_dim)),
+)
+model = JuMP.Model()
+JuMP.@variable(model, x[1:input_dim])
+y, formulation = MathOptAI.add_predictor(model, predictor, x)
+```
+
+## Structure of the optimization problem
+```{julia}
+#| output-location: fragment
+include("util/sparsity-structure.jl")
+jacobian = get_structural_jacobian(model)
+hessian = get_structural_hessian(model)
+plot_sparsity(jacobian, hessian; title = ["Jacobian" "Hessian"], titlefontsize = 18)
+```
+
+## Reduced-space formulation
+Compose the functions for each layer into a single function
+
+$$\begin{array}{cll}
+\displaystyle\min_{x, y_0, \ldots, y_L} & ... \\
+\text{subject to} & \left\{\begin{array}{llll}
+    y_L = \sigma_L(\\
+    & A_L (\sigma_{L-1}(\\
+        && A_{L-1} (\ldots \\
+        &&& A_2\sigma_1(A_1 x + b_1) + b_2) \\
+        && \ldots + b_{L-1}) \\
+        &+ b_L)\\
+\end{array}\right.\\
+& ...
+\end{array}$$
+
+## Code example: Embed neural network with reduced-space formulation
+
+```{julia}
+#| output-location: slide
+import MathOptAI, JuMP
+input_dim = 4
+hidden_dim = 8
+output_dim = 2
+predictor = MathOptAI.Pipeline(
+    MathOptAI.Affine(ones(hidden_dim, input_dim), ones(hidden_dim)),
+    MathOptAI.Tanh(),
+    MathOptAI.Affine(ones(output_dim, hidden_dim), ones(output_dim)),
+)
+model = JuMP.Model()
+JuMP.@variable(model, x[1:input_dim])
+y, formulation = MathOptAI.add_predictor(
+    model, predictor, x, reduced_space = true # <- Use the reduced-space formulation
+)
+JuMP.@variable(model, outputs[1:output_dim])
+JuMP.@constraint(model, outputs .== y)
+display(y)
+display(formulation)
+```
+
+## Structure of the reduced-space model
+```{julia}
+#| output-location: fragment
+jacobian = get_structural_jacobian(model)
+hessian = get_structural_hessian(model)
+plot_sparsity(jacobian, hessian; title = ["Jacobian" "Hessian"], titlefontsize = 18, markersize = 20)
+```
+
+## Reduced-space formulation can use PyTorch for function evaluation
+```julia
+#| output-location: fragment
+import MathOptAI, JuMP
+predictor = MathOptAI.PytorchModel("nn.pt")
+model = JuMP.Model()
+JuMP.@variable(model, x[1:input_dim])
+y, formulation = MathOptAI.add_predictor(
+    model,
+    predictor,
+    x,
+    gray_box = true, # <- Use PyTorch backend for function evaluation
+    device = "cpu",  # <- Use "cuda" to run on Nvidia GPUs
+)
+```
+
+## Break
+We will resume in 10 minutes.
+Coming up:
+
+1. End-to-end adversarial image generation example
+2. Hacking time!
+
+## MNIST contains images of handwritten images
+
+```
+python MNIST/download_mnist.py
+```
+```console
+WGS2027-MathOptAI/MNIST/MNIST
+└── raw
+    ├── t10k-images-idx3-ubyte
+    ├── t10k-images-idx3-ubyte.gz
+    ├── t10k-labels-idx1-ubyte
+    ├── t10k-labels-idx1-ubyte.gz
+    ├── train-images-idx3-ubyte
+    ├── train-images-idx3-ubyte.gz
+    ├── train-labels-idx1-ubyte
+    └── train-labels-idx1-ubyte.gz
+```
+
+<div style="height: 1em;"></div>
+
+```
+python MNIST/plot_image.py 8
+```
+![](figures/image8.svg){fig-align="center"}
+
+## Train a simple neural network with `MNIST/train_classifier.py`
+```
+> python MNIST/train_classifier.py --help
+```
+
+<div style="height: 1em;"></div>
+
+```console
+usage: train_classifier.py [-h] [--nodes NODES] [--layers LAYERS] [--activation ACTIVATION] [--dry-run]
+                           [--device DEVICE] [--epochs EPOCHS] [--batchsize BATCHSIZE]
+                           [--learning-rate LEARNING_RATE]
+
+options:
+  -h, --help                     show this help message and exit
+  --nodes NODES                  Nodes PER LAYER. The hidden dimension. (default=128)
+  --layers LAYERS                Number of layers. (default=4)
+  --activation ACTIVATION        Activation function. (default=tanh.
+                                 options=['tanh', 'sigmoid', 'relu', 'softplus', 'softmax'])
+  --dry-run                      Don't save trained network
+  --device DEVICE                default='cpu'
+  --epochs EPOCHS                default=10
+  --batchsize BATCHSIZE          default=64
+  --learning-rate LEARNING_RATE  default=1e-3
+```
+
+Inputs:  28 $\times$ 28 array of values between 0 and 1
+
+Outputs: Probability the image is each digit 0-9
+
+## We will minimize the perturbation to a reference image that tricks the classifier
+$$
+\large
+\begin{array}{cll}
+\displaystyle \min_{x,y} & \|x - x_\mathrm{ref}\|_1 \\
+\text{subject to} & \left\{ \begin{array}{l} ~~y = \mathrm{NN}(x) \\
+~~y_{t} \geq \eta \\
+~~0 \leq x, y \leq 1
+\end{array}\\
+\right.\end{array}
+$$
+For example:
+
+- $\large x_\mathrm{ref} = \text{<image 10>}~$ (28 $\times$ 28 array)
+- $\large t = 9$
+- $\large \eta = 0.7$
+
+"$\large x$ is the closest image to $\large x_\mathrm{ref}$ that looks like a 9 with 60% confidence"
+
+## Build the MathOptAI/JuMP model with the `build_adversarial_image_model` function
+```{julia}
+#| output-location: fragment
+include("MNIST/adversarial-image.jl")
+file = "MNIST/weights/mnist-tanh16nodes4layers.pt"
+model, y, formulation = build_adversarial_image_model(
+    file;
+    image_index = 4,
+    adversarial_label = 2,
+    threshold = 0.6,
+    # All other options are passed to MathOptAI.add_predictor
+    reduced_space = false,
+)
+```
+
+## Solve the MathOptAI/JuMP model with the `build_and_solve_model` function
+
+## Solve using the command line interface
