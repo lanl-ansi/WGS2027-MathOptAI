@@ -155,22 +155,20 @@ function build_adversarial_image_model(
     return m, y, formulation
 end
 
-function find_adversarial_image(
-    nnfile::String,
-    image_index::Int,
-    adversarial_label::Int,
-    threshold::Float64,
-    optimizer_name::String,
-    reduced_space::Bool = false,
+function solve_adversarial_image(
+    nnfile::String;
+    optimizer_name::String = "ipopt",
+    optimizer_attributes::Vector{<:Tuple} = Vector{Tuple}(),
+    kwds...,
 )
-    println("FINDING ADVERSARIAL EXAMPLE FOR IMAGE $(image_index)")
-    m, y, formulation = build_adversarial_image_model(
-        nnfile, image_index, adversarial_label, threshold;
-        reduced_space = reduced_space,
-    )
+    m, y, formulation = build_adversarial_image_model(nnfile; kwds...)
+    attributes = OPTIMIZER_ATTRIBUTES_LOOKUP[optimizer_name]
+    for (key, val) in optimizer_attributes
+        push!(attributes, key => val)
+    end
     optimizer = JuMP.optimizer_with_attributes(
         OPTIMIZER_LOOKUP[optimizer_name],
-        OPTIMIZER_ATTRIBUTES_LOOKUP[optimizer_name]...,
+        attributes...,
     )
     JuMP.set_optimizer(m, optimizer)
     JuMP.optimize!(m)
@@ -215,12 +213,11 @@ if abspath(PROGRAM_FILE) == @__FILE__
     adversarial_label = 1
     threshold = 0.6
 
-    x, info = find_adversarial_image(
-        nnfile,
+    x, info = solve_adversarial_image(
+        nnfile;
         image_index,
         adversarial_label,
         threshold,
-        "ipopt",
     )
     comparison = plot_images(image_index, x, adversarial_label)
     plot_fname = "image$(image_index)-comparison.svg"
