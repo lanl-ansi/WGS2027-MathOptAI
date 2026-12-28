@@ -261,7 +261,7 @@ file = "MNIST/weights/mnist-tanh16nodes4layers.pt"
 model, y, formulation = build_adversarial_image_model(
     file;
     image_index = 4,
-    adversarial_label = 2,
+    adversarial_label = 2, # default is chosen based on image label
     threshold = 0.6,
     # All other options are passed to MathOptAI.add_predictor
     reduced_space = false,
