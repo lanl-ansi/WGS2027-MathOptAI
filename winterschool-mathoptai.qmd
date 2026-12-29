@@ -313,4 +313,33 @@ println("Adv. prediction: $adv_prediction")
 comparison = plot_images(4, x, adv_prediction)
 ```
 
-## Solve using the command line interface
+## We can also solve using a command-line interface
+
+```
+> julia --project=MNIST MNIST/adversarial-image.jl --help
+```
+
+## Your task: Investigate how this problem's behavior changes with some input {.smaller}
+
+**For example:**
+
+::: {.task-bullets}
+
+- Test one formulation with NNs of different sizes (vary either nodes or layers)
+  - Runtime? Convergence status?
+- Test one formulation+NN with different MNIST images
+- Test different formulations across different images
+  - Do they always give the same result?
+- Test one formulation+NN with different target labels
+  - Are the problems always feasible
+- With different probability thresholds?
+
+**More advanced:**
+
+- Test with different optimization solvers
+- Test different neural network architectures (e.g., convolutional)
+- Test your own neural network
+
+**Please submit your findings using this Google form: TODO**
+
+:::
