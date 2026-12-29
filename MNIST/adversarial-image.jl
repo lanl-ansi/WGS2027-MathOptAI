@@ -173,7 +173,9 @@ function solve_adversarial_image(
     optimizer_attributes::Vector{<:Tuple} = Vector{Tuple}(),
     kwds...,
 )
+    _t = time()
     m, y, formulation = build_adversarial_image_model(nnfile; kwds...)
+    build_time = time() - _t
     attributes = OPTIMIZER_ATTRIBUTES_LOOKUP[optimizer_name]
     for (key, val) in optimizer_attributes
         push!(attributes, key => val)
@@ -187,7 +189,14 @@ function solve_adversarial_image(
     predicted_adversarial_output = JuMP.value.(y)
     adversarial_x = JuMP.value.(m[:x])
     # TODO: return solve time, iteration count, etc.
-    info = NamedTuple()
+    info = (;
+        # TODO: Numbers of variables, constraints, and nonzeros
+        build_time,
+        solve_time = JuMP.solve_time(m),
+        primal_status = JuMP.primal_status(m),
+        termination_status = JuMP.termination_status(m),
+        num_iterations = JuMP.barrier_iterations(m), 
+    )
     return adversarial_x, info
 end
 
