@@ -1,5 +1,9 @@
 # MathOptAI Hackathon at the 2027 Los Alamos Winter Grid School
 
+For reference: Upload your hackathon results at
+[this Google Drive folder](https://drive.google.com/drive/u/0/folders/1m5-kF1qbB2tv7IetHu9UsdTeE1OuvB_R)
+(access permissions will be granted closer to the day of the hackathon).
+
 ### Agenda
 
 0. Preparation: Follow the instructions below to install and test your
@@ -25,6 +29,9 @@ The hackathon itself will require basic familiarity with the Julia programming
 language. If you have not used Julia before, we recommend JuMP's
 [Getting started with Julia](https://jump.dev/JuMP.jl/stable/tutorials/getting_started/getting_started_with_julia/#Getting-started-with-Julia)
 tutorial.
+
+**You will need a Google account to upload your hackathon results to the
+[shared Google drive folder](https://drive.google.com/drive/u/0/folders/1m5-kF1qbB2tv7IetHu9UsdTeE1OuvB_R).**
 
 ## Preparation
 Please follow the instructions below to install all dependencies needed for
