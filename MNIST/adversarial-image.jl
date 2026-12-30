@@ -196,6 +196,7 @@ function solve_adversarial_image(
         primal_status = JuMP.primal_status(m),
         termination_status = JuMP.termination_status(m),
         num_iterations = JuMP.barrier_iterations(m), 
+        objective = JuMP.objective_value(m),
     )
     return adversarial_x, info
 end

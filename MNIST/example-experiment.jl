@@ -9,13 +9,19 @@ for threshold in thresholds
     x, results = solve_adversarial_image(file; image_index, threshold)
     # Here we are using the solver's self-reported feasibility status
     info = (;
+        file = basename(file),
+        image = image_index,
+        solver = "ipopt",
+        linear_solver = "mumps",
+        threshold,
+        build_time = results.build_time,
         solve_time = results.solve_time,
         num_iterations = results.num_iterations,
         primal_status = results.primal_status,
+        objective = results.objective,
     )
     push!(data, info)
 end
 df = DataFrame(data)
 println(df)
-CSV.write("threshold-experiment.csv", df)
-# TODO: Save dataframe to CSV
+CSV.write("rbp-threshold-experiment.csv", df)
