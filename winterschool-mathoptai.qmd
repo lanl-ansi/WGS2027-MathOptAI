@@ -25,10 +25,11 @@ ENV["GKSwstype"] = "100"
 | | | |
 | - | - | - |
 | | | |
-| 1 | MathOptAI background and tutorial | 20 minutes |
-| 2 | Collaborative research project ("Hackathon") | 45 minutes |
-| 3 | Hackathon recap | 15 minutes |
-| 4 | Demo: Adversarial attack on graph neural network for AC power flow | 15 minutes |
+| 1 | MathOptAI background | 15 minutes |
+| 2 | Demo: Adversarial attack on image classifier | 20 minutes |
+| 3 | Collaborative research project ("Hackathon") | 45 minutes |
+| 4 | Hackathon recap | 15 minutes |
+| 5 | Demo: Adversarial attack on graph neural network for AC power flow | 15 minutes |
 | | | |
 
 : {tbl-colwidths="[20, 60, 20]"}
@@ -318,6 +319,24 @@ comparison = plot_images(4, x, adv_prediction)
 ```
 > julia --project=MNIST MNIST/adversarial-image.jl --help
 ```
+```console
+usage: adversarial-image.jl [--threshold THRESHOLD] [--image-index IMAGE-INDEX]
+                            [--target-label TARGET-LABEL] [--display] [-h]
+                            nnfile
+
+Find an MNIST image perturbation that reaches a target digit probability.
+
+positional arguments:
+  nnfile                path to the neural network .pt file
+
+optional arguments:
+  --threshold THRESHOLD  minimum probability for the target digit (0–1)
+                         (type: Float64, default: 0.6)
+  --image-index INDEX    one-based index of the MNIST test image (type: Int64, default: 7)
+  --target-label LABEL   target digit (0–9) (type: Int64, default: 1)
+  --display              display the original and adversarial images side by side
+  -h, --help             show this help message and exit
+```
 
 ## Your task: Investigate how this problem's behavior changes with some input {.smaller}
 
@@ -345,6 +364,8 @@ comparison = plot_images(4, x, adv_prediction)
 :::
 
 ## For example, we could investigate the threshold at which a problem becomes infeasible
+
+_Adapted from `MNIST/example-experiment.jl`_
 
 ```julia
 import DataFrames: DataFrame

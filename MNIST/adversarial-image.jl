@@ -1,3 +1,4 @@
+import ArgParse
 import Ipopt
 import JuMP
 import Plots
@@ -226,25 +227,54 @@ function plot_images(image_index::Int, adversarial_image::Matrix, adversarial_la
     )
 end
 
-if abspath(PROGRAM_FILE) == @__FILE__
-    # TODO: Most of this goes in CLI, which will be in a separate script
-    # - Why do I do CLI in a separate script?
-    # - So I can reuse it?
-    nnfile = joinpath("MNIST", "weights", "mnist-tanh128nodes4layers.pt")
-    image_index = 7
-    adversarial_label = 1
-    threshold = 0.6
+function main(args = ARGS)
+    settings = ArgParse.ArgParseSettings(
+        description = "Find an MNIST image perturbation that reaches a target digit probability.",
+    )
+    ArgParse.@add_arg_table! settings begin
+        "nnfile"
+            help = "path to the neural network .pt file"
+            required = true
+        "--threshold"
+            help = "minimum probability for the target digit (0–1)"
+            arg_type = Float64
+            default = 0.6
+            range_tester = value -> 0.0 <= value <= 1.0
+        "--image-index"
+            help = "one-based index of the MNIST test image"
+            arg_type = Int
+            default = 7
+            range_tester = value -> value > 0
+        "--target-label"
+            help = "target digit (0–9)"
+            arg_type = Int
+            default = 1
+            range_tester = value -> 0 <= value <= 9
+        "--display"
+            help = "display the original and adversarial images side by side"
+            action = :store_true
+    end
+    options = ArgParse.parse_args(args, settings)
+    nnfile = options["nnfile"]
+    image_index = options["image-index"]
 
-    x, info = solve_adversarial_image(
+    x, _ = solve_adversarial_image(
         nnfile;
         image_index,
-        adversarial_label,
-        threshold,
+        adversarial_label = options["target-label"],
+        threshold = options["threshold"],
     )
-    comparison = plot_images(image_index, x, adversarial_label)
-    plot_fname = "image$(image_index)-comparison.svg"
-    println("Saving figure to $plot_fname")
-    Plots.savefig(comparison, plot_fname)
-    #display(comparison)
-    #readline()
+    if options["display"]
+        prediction = argmax(evaluate_nn(nnfile, x)) - 1
+        display(plot_images(image_index, x, prediction))
+        if stdin isa Base.TTY
+            println("Press Enter to exit.")
+            readline()
+        end
+
+    end
+end
+
+if abspath(PROGRAM_FILE) == @__FILE__
+    main()
 end
