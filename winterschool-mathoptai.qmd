@@ -321,9 +321,9 @@ comparison = plot_images(4, x, adv_prediction)
 
 ## Your task: Investigate how this problem's behavior changes with some input {.smaller}
 
-**For example:**
-
 ::: {.task-bullets}
+
+**For example:**
 
 - Test one formulation with NNs of different sizes (vary either nodes or layers)
   - Runtime? Convergence status?
@@ -340,7 +340,7 @@ comparison = plot_images(4, x, adv_prediction)
 - Test different neural network architectures (e.g., convolutional)
 - Test your own neural network
 
-**Please submit your findings using this Google form: TODO**
+**Please submit your results on [this Google drive](https://drive.google.com/drive/u/0/folders/1m5-kF1qbB2tv7IetHu9UsdTeE1OuvB_R).**
 
 :::
 
