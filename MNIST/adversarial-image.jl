@@ -27,6 +27,9 @@ OPTIMIZER_LOOKUP = Dict(
 OPTIMIZER_ATTRIBUTES_LOOKUP = Dict(
     "ipopt"  => [
         "tol" => 1e-6,
+        "acceptable_tol" => 1e-4,
+        # Recommended if you have HSL_jll installed. You may have to
+        # `import HSL_jll` above to use this.
         #"linear_solver" => "ma57",
         "print_user_options" => "yes",
         "print_timing_statistics" => "yes",
@@ -253,6 +256,10 @@ function main(args = ARGS)
         "--display"
             help = "display the original and adversarial images side by side"
             action = :store_true
+        "--image-file"
+            help = "Save the comparison image to a file"
+            arg_type = Union{Nothing,String}
+            default = nothing
     end
     options = ArgParse.parse_args(args, settings)
     nnfile = options["nnfile"]
@@ -271,7 +278,10 @@ function main(args = ARGS)
             println("Press Enter to exit.")
             readline()
         end
-
+    elseif options["image-file"] !== nothing
+        prediction = argmax(evaluate_nn(nnfile, x)) - 1
+        plot = plot_images(image_index, x, prediction)
+        Plots.savefig(plot, options["image-file"])
     end
 end
 
