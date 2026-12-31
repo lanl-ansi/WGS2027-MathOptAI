@@ -42,6 +42,23 @@ Please follow the instructions below to install all dependencies needed for
 this hackathon. **Run the corresponding script(s) for each section to make
 sure your dependencies are installed correctly!**
 
+### Clone this repository
+
+Before following any of the instructions below, you should clone this repository
+with the following command:
+```
+git clone https://github.com/lanl-ansi/WGS2027-MathOptAI.git
+```
+Then navigate into the folder you just created:
+```
+cd WGS2027-MathOptAI
+```
+For the purpose of these instructions, we will assume you are running
+code from the root of this repository. I.e., most of the relevant code
+you will run will be in the `MNIST` folder under the working directory.
+You may find it convenient, however, to navigate into `MNIST` and run
+code from there instead.
+
 ### Install Python dependencies
 We require the following Python dependencies:
 1. Torch
