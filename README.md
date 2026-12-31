@@ -3,6 +3,8 @@
 For reference: Upload your hackathon results at
 [this Google Drive folder](https://drive.google.com/drive/u/0/folders/1m5-kF1qbB2tv7IetHu9UsdTeE1OuvB_R)
 (access permissions will be granted closer to the day of the hackathon).
+When uploading data, please prefix your CSV files with your name or initials
+to reduce the likelihood of overwriting somebody else's data!
 
 ### Agenda
 
@@ -32,6 +34,8 @@ tutorial.
 
 **You will need a Google account to upload your hackathon results to the
 [shared Google drive folder](https://drive.google.com/drive/u/0/folders/1m5-kF1qbB2tv7IetHu9UsdTeE1OuvB_R).**
+This is not _required_ for participation, but it make the hackathon a bit more interactive and
+allow us to crowd-source learnings from each others' experiments.
 
 ## Preparation
 Please follow the instructions below to install all dependencies needed for
