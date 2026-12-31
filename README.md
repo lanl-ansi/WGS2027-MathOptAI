@@ -97,8 +97,9 @@ You should have a directory structure something like this:
 ├── MNIST
 │   ├── download_mnist.py
 │   ├── MNIST
-│   ├── train_mnist.py
-│   └── tutorial.jl
+│   ├── ...
+│   └── train_mnist.py
+├── ...
 └── README.md
 ```
 
