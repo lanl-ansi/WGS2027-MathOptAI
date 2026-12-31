@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 jobs:
-  test-setup:
+  test:
     strategy:
       fail-fast: false
       matrix:
@@ -52,3 +52,7 @@ jobs:
         run: julia --project=MNIST MNIST/test-JuMP.jl
       - name: Test MathOptAI with PythonCall
         run: julia --project=MNIST MNIST/test-MathOptAI-PythonCall.jl
+      - name: Test adversarial image script and image plotting
+        run: |
+          julia --project=MNIST MNIST/adversarial-image.jl MNIST/weights/mnist-tanh128nodes4layers.pt --image-file=test.svg
+          test -s test.svg
