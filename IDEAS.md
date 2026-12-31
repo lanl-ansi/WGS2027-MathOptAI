@@ -10,7 +10,7 @@
    increase the probability threshold for the target label. Can any image/NN
    combination converge with a target probability of 1.0?
 5. Investigate a different norm (other than the default 1-norm) for the
-   objective function, $\|x - x_{ref}\|$. Do the resulting images look
+   objective function, $\lVert x - x_{ref}\rVert$. Do the resulting images look
    different? This will require modifying the JuMP model.
 6. Investigate different objective functions and/or constraints. What are the
    most-blank or most-filled (largest or smallest sum of all $x$ values) images
