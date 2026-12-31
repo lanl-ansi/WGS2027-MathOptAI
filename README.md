@@ -181,7 +181,7 @@ julia --project=MNIST MNIST/test-MathOptAI-PythonCall.jl
 
 If you are curious, this is a solve that minimizes the magnitude
 of inputs (finds the closest-to-blank image) that our NN recognizes
-as a "1" with 70% confidence. But we will go over this in more detail
+as a "1" with 60% confidence. But we will go over this in more detail
 during the tutorial. For now, if you have successfully solved this optimization
 problem, you have successfully set up your environment!
 
