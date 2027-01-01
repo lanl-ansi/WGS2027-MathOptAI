@@ -46,7 +46,7 @@ import Plots
 time_per_iter = df.solve_time ./ df.num_iterations
 plot = Plots.plot(
     df.hidden_dim, time_per_iter;
-    title = "Time per iteration vs. hidden dim",
+    title = "Time per iteration vs. hidden dimension",
     linewidth = 3,
     xlabel = "Hidden dimension",
     ylabel = "Time (s)",
