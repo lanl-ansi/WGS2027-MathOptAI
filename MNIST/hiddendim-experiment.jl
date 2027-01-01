@@ -3,6 +3,7 @@ import CSV
 include("test-PythonCall.jl")
 include("adversarial-image.jl")
 fnames = [
+    # Run smallest network twice for precompilation
     "mnist-tanh128nodes4layers.pt",
     "mnist-tanh128nodes4layers.pt",
     "mnist-tanh512nodes4layers.pt",
@@ -42,5 +43,12 @@ CSV.write("rbp-hiddendim-graybox-experiment.csv", df)
 
 import Plots
 time_per_iter = df.solve_time ./ df.num_iterations
-plot = Plots.plot(df.hidden_dim, time_per_iter)
+plot = Plots.plot(
+    df.hidden_dim, time_per_iter;
+    title = "Time per iteration vs. hidden dim",
+    linewidth = 3,
+    xlabel = "Hidden dimension",
+    ylabel = "Time (s)",
+    legend = false,
+)
 Plots.savefig(plot, "rbp-hiddendim-graybox.svg")
