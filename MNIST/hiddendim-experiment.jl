@@ -2,6 +2,7 @@ import DataFrames: DataFrame
 import CSV
 include("test-PythonCall.jl")
 include("adversarial-image.jl")
+# TODO: If you are going to run this script, train all these NNs first!
 fnames = [
     # Run smallest network twice for precompilation
     "mnist-tanh128nodes4layers.pt",
